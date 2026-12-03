@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Онлайн голосування</title>
+</head>
+<body style="font-family: sans-serif; max-width: 700px; margin: 20px auto;">
+<h1>Онлайн голосування</h1>
+
+<h3>Активні голосування:</h3>
+
+<p th:unless="${#lists.isEmpty(polls)}">Оберіть опитування зі списку нижче:</p>
+<p th:if="${#lists.isEmpty(polls)}" style="color: gray;">Наразі немає жодного голосування.</p>
+
+<ol>
+    <li th:each="poll : ${polls}" style="margin-bottom: 8px;">
+        <a th:href="@{/polls/{id}(id=${poll.id})}" th:text="${poll.title}">Назва</a>
+        <span> (Хазяїн: <b th:text="${poll.ownerName ?: 'Анонім'}"></b>) — </span>
+        <span th:text="${poll.active ? 'Відкрито' : 'Зупинено'}"></span>
+        | <a th:href="@{/polls/{id}/results(id=${poll.id})}">Результати</a>
+    </li>
+</ol>
+
+<hr>
+<h3>Створити нове голосування (стати хазяїном):</h3>
+<form th:action="@{/polls}" method="post">
+    <p>Назва опитування: <br><input type="text" name="title" required style="width: 100%;"></p>
+    <p>Ваше ім'я (хазяїн): <br><input type="text" name="ownerName" required></p>
+    <p>Претенденти (через кому): <br><input type="text" name="candidates" placeholder="Варіант 1, Варіант 2, Варіант 3" required style="width: 100%;"></p>
+    <button type="submit">Створити голосування</button>
+</form>
+</body>
+</html>

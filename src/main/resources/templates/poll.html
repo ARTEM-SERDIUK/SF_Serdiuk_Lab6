@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${poll.title}">Голосування</title>
+</head>
+<body style="font-family: sans-serif; max-width: 700px; margin: 20px auto;">
+<a href="/">← На головну</a>
+<h1 th:text="${poll.title}">Назва</h1>
+<p>Хазяїн голосування: <b th:text="${poll.ownerName}"></b> | Статус:
+    <b th:if="${poll.active}" style="color: green;">Активно</b>
+    <b th:unless="${poll.active}" style="color: red;">Неактивно</b>
+</p>
+
+<div th:if="${message}" style="padding: 10px; background: #eef; border: 1px solid #99c; margin-bottom: 15px;">
+    <b th:text="${message}"></b>
+</div>
+
+<h3>Проголосувати (1 раз на користувача):</h3>
+<form th:action="@{/polls/{id}/vote(id=${poll.id})}" method="post">
+    <div th:each="c : ${poll.candidates}" style="margin: 5px 0;">
+        <label>
+            <input type="radio" name="candidateId" th:value="${c.id}" th:disabled="${!poll.active}">
+            <span th:text="${c.name}">Претендент</span>
+        </label>
+    </div>
+    <p>Ваше ім'я: <input type="text" name="voterName" required th:disabled="${!poll.active}"></p>
+    <button type="submit" th:disabled="${!poll.active}">Віддати голос</button>
+</form>
+
+<hr>
+<div style="background: #f9f9f9; padding: 15px; border: 1px solid #ddd;">
+    <h3>Панель хазяїна голосування</h3>
+    <form th:action="@{/polls/{id}/toggle(id=${poll.id})}" method="post">
+        <button type="submit" th:text="${poll.active ? 'Зупинити голосування' : 'Запустити голосування'}"></button>
+    </form>
+    <p>URL на голосування: <input type="text" th:value="${voteUrl}" readonly style="width: 60%;"></p>
+    <p>URL на результати: <input type="text" th:value="${resultsUrl}" readonly style="width: 60%;">
+        <a th:href="@{/polls/{id}/results(id=${poll.id})}">[Відкрити]</a>
+    </p>
+</div>
+</body>
+</html>
